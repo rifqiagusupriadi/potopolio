@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CyberTech To-Do Manager</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Rajdhani:wght@300;500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --neon-cyan: #00f3ff;
+            --neon-pink: #ff00ff;
+            --dark-bg: #050505;
+            --card-bg: #0d0d15;
+        }
+        body {
+            font-family: 'Rajdhani', sans-serif;
+            background-color: var(--dark-bg);
+            color: #e0e0e0;
+            overflow-x: hidden;
+        }
+        .font-orbitron { font-family: 'Orbitron', sans-serif; }
+        .cyber-border {
+            border: 1px solid var(--neon-cyan);
+            box-shadow: 0 0 10px rgba(0, 243, 255, 0.3);
+        }
+        .neon-text {
+            text-shadow: 0 0 8px var(--neon-cyan);
+        }
+        .neon-bg {
+            background: linear-gradient(45deg, var(--neon-cyan), var(--neon-pink));
+        }
+        .glass-panel {
+            background: rgba(13, 13, 21, 0.8);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(0, 243, 255, 0.1);
+        }
+        .active-menu {
+            background: rgba(0, 243, 255, 0.1);
+            border-left: 4px solid var(--neon-cyan);
+            color: var(--neon-cyan);
+        }
+        input:focus, textarea:focus, select:focus {
+            outline: none;
+            border-color: var(--neon-cyan);
+            box-shadow: 0 0 15px rgba(0, 243, 255, 0.4);
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar { width: 4px; }
+        ::-webkit-scrollbar-track { background: #050505; }
+        ::-webkit-scrollbar-thumb { background: var(--neon-cyan); }
+    </style>
+</head>
+<body class="min-h-screen">
+
+    <div id="login-screen" class="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-90">
+        <div class="w-full max-w-md p-8 glass-panel cyber-border rounded-lg">
+            <div class="text-center mb-8">
+                <h1 class="text-4xl font-orbitron font-bold neon-text tracking-tighter italic">CYBER<span class="text-white">TASK</span></h1>
+                <p class="text-gray-400 mt-2">Sistem Manajemen Tugas Terpadu</p>
+            </div>
+            <div class="space-y-6">
+                <div>
+                    <label class="block text-xs uppercase tracking-widest mb-2">Admin/User</label>
+                    <input type="text" id="username" class="w-full bg-black border border-gray-700 p-3 rounded text-cyan-400" placeholder="Masukkan Nama...">
+                </div>
+                <div>
+                    <label class="block text-xs uppercase tracking-widest mb-2">(Password)</label>
+                    <input type="password" id="password" class="w-full bg-black border border-gray-700 p-3 rounded text-cyan-400" placeholder="••••••••">
+                </div>
+                <button onclick="handleLogin()" class="w-full neon-bg py-3 font-bold text-black uppercase tracking-widest hover:opacity-80 transition-all rounded">
+                    Login
+                </button>
+                <div id="login-error" class="hidden text-red-500 text-center text-sm">Akses ditolak: Kredensial tidak valid.</div>
+            </div>
+        </div>
+    </div>
+
+    <div id="app-content" class="hidden flex h-screen overflow-hidden">
+        
+        <aside class="w-64 glass-panel border-r border-cyan-900/30 flex flex-col">
+            <div class="p-6 border-b border-cyan-900/30">
+                <h2 class="text-xl font-orbitron font-bold neon-text italic">school<span class="text-white">assignment</span></h2>
+            </div>
+            
+            <nav class="flex-1 mt-6 px-4 space-y-2">
+                <button onclick="showPage('dashboard')" id="menu-dashboard" class="menu-item active-menu w-full flex items-center p-3 rounded transition-all hover:bg-cyan-900/20">
+                    <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path></svg>
+                    Dashboard
+                </button>
+                <button onclick="showPage('all-tasks')" id="menu-all-tasks" class="menu-item w-full flex items-center p-3 rounded transition-all hover:bg-cyan-900/20">
+                    <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"></path></svg>
+                    Semua Tugas
+                </button>
+                <button onclick="showPage('add-task')" id="menu-add-task" class="menu-item w-full flex items-center p-3 rounded transition-all hover:bg-cyan-900/20">
+                    <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v3m0 0v3m0-3h3m-3 0H9m12 0a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                    Tambah Tugas
+                </button>
+                <button onclick="showPage('history')" id="menu-history" class="menu-item w-full flex items-center p-3 rounded transition-all hover:bg-cyan-900/20">
+                    <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                    Riwayat
+                </button>
+                <button onclick="showPage('user-management')" id="menu-user-management" class="menu-item w-full flex items-center p-3 rounded transition-all hover:bg-cyan-900/20">
+                    <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
+                    Manajemen User
+                </button>
+            </nav>
+
+            <div class="p-4 border-t border-cyan-900/30">
+                <div class="flex items-center p-2">
+                    <div class="w-10 h-10 rounded-full border border-cyan-400 flex items-center justify-center bg-cyan-900/20 text-cyan-400 font-bold" id="user-initial">
+                        A
+                    </div>
+                    <div class="ml-3">
+                        <p class="text-sm font-bold text-white truncate w-24" id="logged-user">Admin</p>
+                        <button onclick="logout()" class="text-[10px] uppercase text-cyan-400 hover:text-white">Keluar Sistem</button>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <main class="flex-1 overflow-y-auto p-8 relative">
+            <div id="bg-overlay" class="absolute top-0 right-0 p-4 opacity-10 pointer-events-none">
+                <svg width="400" height="400" viewBox="0 0 24 24" fill="none" stroke="var(--neon-cyan)" stroke-width="0.5"><circle cx="12" cy="12" r="10"></circle><path d="M12 6v6l4 2"></path></svg>
+            </div>
+
+            <section id="page-dashboard" class="page-section">
+                <div class="mb-8">
+                    <h1 class="text-3xl font-orbitron font-bold neon-text">KONTROL PANEL DASHBOARD</h1>
+                    <p class="text-gray-400">Selamat datang kembali di pusat komando data.</p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-10">
+                    <div class="glass-panel p-6 border-l-4 border-cyan-400">
+                        <p class="text-gray-400 text-sm uppercase">Total Tugas Aktif</p>
+                        <h2 class="text-4xl font-orbitron mt-2" id="stat-total">0</h2>
+                    </div>
+                    <div class="glass-panel p-6 border-l-4 border-green-400">
+                        <p class="text-gray-400 text-sm uppercase">Tugas Selesai</p>
+                        <h2 class="text-4xl font-orbitron mt-2 text-green-400" id="stat-completed">0</h2>
+                    </div>
+                    <div class="glass-panel p-6 border-l-4 border-pink-500">
+                        <p class="text-gray-400 text-sm uppercase">Prioritas Tinggi</p>
+                        <h2 class="text-4xl font-orbitron mt-2 text-pink-500" id="stat-urgent">0</h2>
+                    </div>
+                </div>
+
+                <div class="glass-panel p-6">
+                    <h3 class="text-lg font-bold mb-4 flex items-center">
+                        <span class="w-2 h-2 bg-cyan-400 mr-2 rounded-full"></span>
+                        Aktivitas Terbaru
+                    </h3>
+                    <div id="recent-list" class="space-y-3">
+                        <p class="text-gray-500 italic">Belum ada aktivitas terekam...</p>
+                    </div>
+                </div>
+            </section>
+
+            <section id="page-all-tasks" class="page-section hidden">
+                <div class="mb-8 flex justify-between items-end">
+                    <div>
+                        <h1 class="text-3xl font-orbitron font-bold neon-text text-pink-500">DAFTAR PROTOKOL</h1>
+                        <p class="text-gray-400">Semua tugas yang terdaftar dalam database.</p>
+                    </div>
+                    <div class="flex space-x-2">
+                        <input type="text" id="task-search" onkeyup="renderTasks()" placeholder="Cari protokol..." class="bg-black border border-cyan-900/50 p-2 rounded text-sm w-64">
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 gap-4" id="tasks-container">
+                    </div>
+            </section>
+
+            <section id="page-add-task" class="page-section hidden">
+                <h1 class="text-3xl font-orbitron font-bold neon-text mb-8">INISIASI TUGAS BARU</h1>
+                <div class="max-w-2xl glass-panel p-8 cyber-border">
+                    <form id="task-form" class="space-y-6">
+                        <div>
+                            <label class="block text-xs uppercase text-cyan-400 mb-2">Judul Protokol</label>
+                            <input type="text" id="task-title" required class="w-full bg-black border border-gray-700 p-3 rounded" placeholder="Contoh: Perbaikan Server Sektor 7">
+                        </div>
+                        <div>
+                            <label class="block text-xs uppercase text-cyan-400 mb-2">Deskripsi Detail</label>
+                            <textarea id="task-desc" rows="4" class="w-full bg-black border border-gray-700 p-3 rounded" placeholder="Jelaskan langkah-langkah teknis..."></textarea>
+                        </div>
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs uppercase text-cyan-400 mb-2">Level Prioritas</label>
+                                <select id="task-priority" class="w-full bg-black border border-gray-700 p-3 rounded">
+                                    <option value="Low">Rendah (Hijau)</option>
+                                    <option value="Medium" selected>Menengah (Kuning)</option>
+                                    <option value="High">KRITIS (Fuchsia)</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs uppercase text-cyan-400 mb-2">Deadline</label>
+                                <input type="date" id="task-date" class="w-full bg-black border border-gray-700 p-3 rounded">
+                            </div>
+                        </div>
+                        <button type="submit" class="w-full neon-bg py-3 font-bold text-black uppercase rounded hover:scale-[1.02] transition-transform">
+                            Simpan ke Database
+                        </button>
+                    </form>
+                </div>
+            </section>
+
+            <section id="page-history" class="page-section hidden">
+                <h1 class="text-3xl font-orbitron font-bold neon-text mb-8 text-green-400">ARSIP RIWAYAT</h1>
+                <div class="glass-panel overflow-hidden">
+                    <table class="w-full text-left">
+                        <thead>
+                            <tr class="border-b border-cyan-900/30 bg-cyan-900/10">
+                                <th class="p-4 text-xs uppercase text-cyan-400">ID</th>
+                                <th class="p-4 text-xs uppercase text-cyan-400">Tugas</th>
+                                <th class="p-4 text-xs uppercase text-cyan-400">Selesai Pada</th>
+                                <th class="p-4 text-xs uppercase text-cyan-400">Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="history-table-body">
+                            </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section id="page-user-management" class="page-section hidden">
+                <h1 class="text-3xl font-orbitron font-bold neon-text mb-8 text-yellow-400">MANAJEMEN OTORITAS</h1>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <div class="glass-panel p-6">
+                        <h3 class="text-lg font-bold mb-4">Daftar Pengguna Aktif</h3>
+                        <div class="space-y-4" id="user-list">
+                            </div>
+                    </div>
+                    <div class="glass-panel p-6 border border-yellow-900/30">
+                        <h3 class="text-lg font-bold mb-4">Informasi Sistem</h3>
+                        <div class="text-sm text-gray-400 space-y-2">
+                            <p>Versi Kernel: <span class="text-cyan-400">v2.4.0-pro</span></p>
+                            <p>Status Enkripsi: <span class="text-green-400">Aktif (AES-256)</span></p>
+                            <p>Lokasi Server: <span class="text-white italic">Undisclosed (Edge Network)</span></p>
+                        </div>
+                        <div class="mt-8 p-4 bg-yellow-500/10 border border-yellow-500/30 rounded">
+                            <p class="text-xs text-yellow-500 font-bold uppercase mb-1">Catatan Keamanan:</p>
+                            <p class="text-[11px] text-yellow-200">Hanya admin dengan level otorisasi S-1 yang dapat mengubah password inti sistem.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <div id="toast" class="fixed bottom-10 right-10 transform translate-y-20 opacity-0 transition-all duration-300 glass-panel p-4 cyber-border rounded flex items-center space-x-3 z-[100]">
+        <div id="toast-icon" class="text-cyan-400">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"></path></svg>
+        </div>
+        <div id="toast-msg" class="text-sm font-bold uppercase tracking-wider">Pesan Sistem</div>
+    </div>
+
+    <script>
+        // DATA PERSISTENCE (Memory Based for this demo, usually LocalStorage)
+        let state = {
+            currentUser: null,
+            tasks: [
+                { id: 101, title: 'Upgrade Sistem Firewall Mainframe', desc: 'Memastikan semua port tertutup kecuali VPN SSH.', priority: 'High', date: '2023-12-01', status: 'active', createdAt: new Date().toISOString() },
+                { id: 102, title: 'Backup Database Sektor B', desc: 'Salin data mingguan ke cold storage.', priority: 'Medium', date: '2023-12-05', status: 'completed', createdAt: new Date().toISOString() }
+            ],
+            users: [
+                { id: 1, name: 'Admin Professional', role: 'SuperUser', lastSeen: 'Sekarang' },
+                { id: 2, name: 'Ghost_Programmer', role: 'Developer', lastSeen: '2 Jam yang lalu' }
+            ]
+        };
+
+        // UI HELPERS
+        function showToast(msg, type = 'success') {
+            const toast = document.getElementById('toast');
+            const toastMsg = document.getElementById('toast-msg');
+            toastMsg.innerText = msg;
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 3000);
+        }
+
+        // LOGIN LOGIC
+        function handleLogin() {
+            const user = document.getElementById('username').value;
+            const pass = document.getElementById('password').value;
+            const error = document.getElementById('login-error');
+
+            if (user.trim() !== "" && pass === "123") {
+                state.currentUser = user;
+                document.getElementById('login-screen').classList.add('hidden');
+                document.getElementById('app-content').classList.remove('hidden');
+                document.getElementById('logged-user').innerText = user;
+                document.getElementById('user-initial').innerText = user.charAt(0).toUpperCase();
+                
+                showToast(`OTENTIKASI BERHASIL: Selamat Datang ${user}`);
+                updateDashboard();
+            } else {
+                error.classList.remove('hidden');
+                setTimeout(() => error.classList.add('hidden'), 3000);
+            }
+        }
+
+        function logout() {
+            location.reload();
+        }
+
+        // NAVIGATION
+        function showPage(pageId) {
+            // Hide all pages
+            document.querySelectorAll('.page-section').forEach(p => p.classList.add('hidden'));
+            // Remove active classes
+            document.querySelectorAll('.menu-item').forEach(m => m.classList.remove('active-menu'));
+            
+            // Show target page
+            document.getElementById(`page-${pageId}`).classList.remove('hidden');
+            document.getElementById(`menu-${pageId}`).classList.add('active-menu');
+
+            // Specialized page actions
+            if (pageId === 'dashboard') updateDashboard();
+            if (pageId === 'all-tasks') renderTasks();
+            if (pageId === 'history') renderHistory();
+            if (pageId === 'user-management') renderUsers();
+        }
+
+        // TASK MANAGEMENT
+        document.getElementById('task-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const newTask = {
+                id: Date.now(),
+                title: document.getElementById('task-title').value,
+                desc: document.getElementById('task-desc').value,
+                priority: document.getElementById('task-priority').value,
+                date: document.getElementById('task-date').value || 'Tanpa Batas',
+                status: 'active',
+                createdAt: new Date().toISOString()
+            };
+            
+            state.tasks.unshift(newTask);
+            this.reset();
+            showToast("DATA BERHASIL DISIMPAN KE PROTOKOL");
+            showPage('all-tasks');
+        });
+
+        // ==========================================
+        // KODE YANG TERPOTONG DILANJUTKAN DI BAWAH:
+        // ==========================================
+
+        function completeTask(id) {
+            const task = state.tasks.find(t => t.id === id);
+            if (task) {
+                task.status = 'completed';
+                task.completedAt = new Date().toLocaleDateString();
+                showToast("TUGAS DISELESAIKAN");
+                renderTasks();
+            }
+ 
